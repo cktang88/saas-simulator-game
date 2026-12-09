@@ -12,7 +12,7 @@
 //   decide(). A rubric-scored panel also asks Jev to score each criterion and blends it with the chat scores,
 //   so a judgment rests on two independent signals. Never send Jev prose or role-play.
 
-import { LLM, webPlugin } from './params.js';
+import { LLM, webPlugin, reasoningOff, providerFor } from './params.js';
 import { hash } from './util.js';
 import { nicheHash } from './niche-disguise.js';
 import * as transport from './transport.js';
@@ -233,7 +233,8 @@ async function askChat({ task, model, system, context = '', prompt, files = [], 
     max_tokens: maxTokens,
     // Hidden reasoning is off unless a call asks for it: thinking tokens count against max_tokens, so short
     // budgets (250-450 tokens for a reply) came back cut off and empty, and every such call fell back offline.
-    reasoning: reasoning ?? { enabled: false },
+    reasoning: reasoning ?? reasoningOff(model),
+    ...providerFor(model),
     ...(schema ? { response_format: { type: 'json_schema', json_schema: { name: task.replace(/[^a-zA-Z0-9_]/g, '_').slice(0, 60), strict: true, schema } } } : {}),
   };
   const plugins = [

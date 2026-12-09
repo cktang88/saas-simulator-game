@@ -8,13 +8,15 @@
 // 'static' (byok: direct to OpenRouter) and 'offline'. Same-origin URLs are RELATIVE so the site can live under a sub-path.
 // The player's key is only sent to openrouter.ai (byok) or to their own server (selfhost); never to the hosted proxy.
 
+import { LLM } from './params.js';
+
 export const OPENROUTER_BASE = 'https://openrouter.ai/api/v1';
 export const OPENROUTER_URL = `${OPENROUTER_BASE}/chat/completions`;
 export const OPENROUTER_KEY_URL = `${OPENROUTER_BASE}/key`;
 export const DECISIONS_URL = 'https://openrouter.ai/api/alpha/decisions';
 export const APP_TITLE = 'SaaS Founder Simulator';
 // Same field whitelists as server.js, so static and server mode send identical request bodies.
-export const LLM_FIELDS = ['model', 'messages', 'response_format', 'max_tokens', 'temperature', 'plugins', 'reasoning', 'seed'];
+export const LLM_FIELDS = ['model', 'messages', 'response_format', 'max_tokens', 'temperature', 'plugins', 'reasoning', 'provider', 'seed'];
 export const DECIDE_FIELDS = ['model', 'state', 'questions'];
 export const REQUEST_TIMEOUT_MS = 120_000;
 
@@ -131,7 +133,7 @@ export function decideFetch(body, key, { timeoutMs } = {}) {
  * Check a key without spending much. Static: OpenRouter's key-info endpoint (free). Server: a 1-token completion via the proxy.
  * → { status: 'none' | 'valid' | 'invalid' | 'error', detail, info }
  */
-export async function testKey(key, { model = 'openai/gpt-4o-mini', direct = mode === 'static' } = {}) {
+export async function testKey(key, { model = LLM.defaultModels[0], direct = mode === 'static' } = {}) {
   if (!key && (direct || !sendKey)) return { status: 'none', detail: 'No key entered. The game runs on offline deterministic judges.' };
   try {
     if (direct || !sendKey) { // own key straight to OpenRouter's free key-info endpoint (never via the hosted proxy)

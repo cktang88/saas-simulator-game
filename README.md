@@ -26,6 +26,21 @@ Every live option gets the same models, the same Exa web search and the same jud
 
 **Web search** everywhere is OpenRouter's web plugin on Exa (`LLM.web` in `public/core/params.js`): `deep` mode for niche research and the competitor landscape, `fast` for reading one known page. **Reading a specific page** (your landing page, a prospect's or competitor's site) uses the real page text: fetched by the server (hosted or your own), or through [Jina Reader](https://jina.ai/reader/) (`r.jina.ai`, free; only the URL is sent) with your own key and no server, with Exa as the fallback.
 
+### Model
+
+Chat calls use the default model in `LLM.defaultModels` (`public/core/params.js`), Anthropic's Haiku, via OpenRouter; the typed-decision model is separate. To try Meta's Muse Ember instead, put its OpenRouter model ID first in Settings → Chat models (own key or own server; the hosted proxy only allows its configured models), or in `LLM.defaultModels`. For any model under OpenRouter's `meta/` prefix the code automatically sends reasoning effort `minimal` instead of reasoning off (Muse rejects reasoning off with HTTP 400 "Reasoning is mandatory") and routes to Meta's endpoint (`provider: {order: ['meta'], allow_fallbacks: true}`); other models get the same request as before.
+
+Eval 2026-12-09 through the game's own `cofounderReply` / `reviewProfile` (Jev blending off) on inputs written for the eval: chat checks = live JSON, interest_change in [-1,1] with the expected sign, 1-5 sentences; profile checks = all rubric fields, strong profiles score >= 3, weak <= 2.5.
+
+| Use case | Haiku, reasoning off | Muse, reasoning off | Muse, effort minimal | Muse, effort high |
+|---|---|---|---|---|
+| Co-founder chat | 8/8; 1.9s; 160 out tok | 0/8 (400, offline fallback) | 5/5; 0.9s; 156 out tok | 8/8; 4.2s; 1,575 out tok |
+| Profile review | 6/6; 1.9s; 245 out tok | 0/6 (400) | 3/3; 1.8s; 435 out tok | 6/6; 11.6s; 3,635 out tok |
+
+Times and tokens are medians. Effort minimal is spot checks (n=5 chat, 3 profiles, 0.85-2.2s per call; 2 of the chat calls ran at a 250-token cap, the rest at the app's budgets), not a full rerun.
+
+Review: the earlier claim that switching needs changes at ~117 call sites was wrong; reasoning is set in one central default (`core/llm.js`, plus the niche research client). Haiku stays the default because the hosted game shares one operator key, and Muse's free tier (20 requests/min, 1000/day, ending Dec 15 2026) would break public play. Haiku costs $0.10/$0.50 per M tokens in/out.
+
 ### Hosting
 
 - **Game (GitHub Pages):** `.github/workflows/pages.yml` deploys `public/` on every push to `main`. Enable it once: repo **Settings → Pages → Source: GitHub Actions**. `node scripts/static-smoke.mjs` checks every module resolves under a sub-path.

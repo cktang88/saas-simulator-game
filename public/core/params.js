@@ -149,6 +149,12 @@ export const COMPANY = {
   employerBurden: { indie: 1.25, vc: 1.35 },
 };
 
+// Hidden reasoning stays off by default, but Meta's models (`meta/` prefix) reject reasoning off with a 400
+// ("Reasoning is mandatory"), so they get the lowest effort instead and are routed to Meta's own endpoint.
+const isMeta = (model) => String(model ?? '').startsWith('meta/');
+export const reasoningOff = (model) => (isMeta(model) ? { effort: 'minimal' } : { enabled: false });
+export const providerFor = (model) => (isMeta(model) ? { provider: { order: ['meta'], allow_fallbacks: true } } : {});
+
 export const LLM = {
   // Chat models write prose and in-character replies. Jev is not a chat model: it answers typed questions
   // (choice, yes/no, ordered score) with probabilities, so it is used only for those (core/llm.js decide()).

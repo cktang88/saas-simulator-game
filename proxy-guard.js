@@ -185,6 +185,12 @@ export class ProxyGuard {
         : { id: 'file-parser', pdf: { engine: 'pdf-text' } }));
     }
     delete p.tools;
+    // Provider routing: only an ordered list of provider names and the fallback switch pass through.
+    if (p.provider !== undefined) {
+      const order = Array.isArray(p.provider?.order) ? p.provider.order.filter((x) => typeof x === 'string').slice(0, 5) : [];
+      if (order.length) p.provider = { order, allow_fallbacks: p.provider.allow_fallbacks !== false };
+      else delete p.provider;
+    }
     return null;
   }
 

@@ -126,7 +126,7 @@ function parseBody(text) {
 // LLM proxy
 // ---------------------------------------------------------------------------
 
-async function handleLlm(req, res, { url = OPENROUTER_URL, allowed = ['model', 'messages', 'response_format', 'max_tokens', 'temperature', 'plugins', 'reasoning', 'seed'], usage = true, decide = false } = {}) {
+async function handleLlm(req, res, { url = OPENROUTER_URL, allowed = ['model', 'messages', 'response_format', 'max_tokens', 'temperature', 'plugins', 'reasoning', 'provider', 'seed'], usage = true, decide = false } = {}) {
   const { key, server: onServerKey } = keyFor(req);
   if (!key) return send(res, 401, { error: 'No OpenRouter API key. Set OPENROUTER_API_KEY or add a key in Settings.' });
   const ip = guard.ip(req);
